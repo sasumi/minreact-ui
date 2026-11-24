@@ -1,0 +1,17 @@
+@charset "UTF-8";
+@use "./../common.module.scss" as *;
+
+.#{$ns}-select-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25em;
+    max-width: 16em;
+
+    .#{$ns}-select-label {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}

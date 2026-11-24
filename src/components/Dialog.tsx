@@ -48,10 +48,14 @@ export interface DialogPosition {
 /** initPosition 的取值：位置对象，或返回位置对象的函数（函数在每次打开时求值） */
 export type DialogInitPosition = DialogPosition | (() => DialogPosition | null) | null;
 
-export interface DialogProps {
+/** 对话框公共属性：所有对话框组件（含 showComponent 包装的业务组件）共有的受控显隐状态 */
+export interface CommonDialogProps {
+    open: boolean; // 是否打开
+    setOpen: (open: boolean) => void; // 设置打开状态
+}
+
+export interface DialogProps extends CommonDialogProps {
     children?: ReactNode | string;
-    open: boolean;
-    setOpen: (open: boolean) => void;
     modal?: boolean;
 
     className?: string;
@@ -580,8 +584,8 @@ const showDialog = ({
  * 显示 React 组件作为对话框
  */
 const showDialogComponent = <P extends object>(
-    DialogComponent: ComponentType<P & { open: boolean; setOpen: (open: boolean) => void }>,
-    props: Omit<P, "open" | "setOpen"> = {} as Omit<P, "open" | "setOpen">,
+    DialogComponent: ComponentType<P & CommonDialogProps>,
+    props: Omit<P, keyof CommonDialogProps> = {} as Omit<P, keyof CommonDialogProps>,
 ) => {
     const unmountRef: { current: (() => void) | null } = { current: null };
     const DialogWrapper = () => {

@@ -29,14 +29,17 @@ export {
 
 // ColorPicker utilities
 export type {
+  ColorPanelProps,
   ColorPickerProps
 } from './components/ColorPicker'
 export {
+  ColorPanel,
   ColorPicker
 } from './components/ColorPicker'
 
 // Dialog utilities
 export type {
+  CommonDialogProps,
   DialogInitPosition,
   DialogPosition,
   DialogProps
@@ -54,6 +57,14 @@ export {
 export {
   FilePicker
 } from './components/FilePicker'
+
+// HexInput utilities
+export type {
+  HexInputProps
+} from './components/HexInput'
+export {
+  HexInput
+} from './components/HexInput'
 
 // Image utilities
 export {

@@ -3,6 +3,7 @@ import "./../styles/common.module.scss";
 import "./../styles/components/colorpicker.scss";
 import { namespace } from "./../styles/namespace";
 import { COLOR_PALETTES, type ColorPalette } from "./../data/colorPalettes";
+import { HexInput } from "./HexInput";
 import { Select } from "./Menu";
 import { Popover } from "./Popover";
 
@@ -81,30 +82,6 @@ const formatHex = ({ r, g, b, a }: Rgba, withAlpha: boolean): string => {
 
 const toCssColor = ({ r, g, b, a }: Rgba) => `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${clamp(a, 0, 1)})`;
 
-/** 清洗输入的 HEX：只保留合法字符，最多 6 位（支持透明度时 8 位） */
-const cleanHex = (raw: string, allowAlpha: boolean): string =>
-    raw
-        .replace(/#/g, "")
-        .replace(/[^0-9a-fA-F]/g, "")
-        .slice(0, allowAlpha ? 8 : 6);
-
-/** 标准化输入的 HEX：3 位简写补全成 6 位，4 位简写补全成 8 位 */
-const normalizeHex = (raw: string, allowAlpha: boolean): string => {
-    const cleaned = cleanHex(raw, allowAlpha);
-    return cleaned.length === 3 || (allowAlpha && cleaned.length === 4)
-        ? cleaned
-              .split("")
-              .map((char) => char + char)
-              .join("")
-        : cleaned;
-};
-
-/** HEX 输入框展示值：支持透明度时固定 8 位，否则 6 位 */
-const formatInputHex = ({ r, g, b, a }: Rgba, allowAlpha: boolean): string => {
-    const rgb = `${toHex(r)}${toHex(g)}${toHex(b)}`;
-    return allowAlpha ? `${rgb}${toHex(clamp(a, 0, 1) * 255)}` : rgb;
-};
-
 /** 颜色值是否自带透明度通道（#rgba / #rrggbbaa / rgba() / transparent） */
 const hasAlphaColor = (input: string): boolean => {
     const text = input.trim().toLowerCase();
@@ -118,80 +95,34 @@ const hasAlphaColor = (input: string): boolean => {
     return Boolean(rgbaMatch && rgbaMatch[1].split(/[\s,/]+/).filter(Boolean).length >= 4);
 };
 
-/** HEX 输入框：合法值才回写，非法输入失焦后还原 */
-const HexInput = ({
-    color,
-    allowAlpha,
-    disabled,
-    onChange,
-}: {
-    color: Rgba | null; // 当前颜色
-    allowAlpha: boolean; // 是否展示透明度
-    disabled?: boolean; // 是否禁用
-    onChange: (rgb: string) => void; // 输入合法值后回写
-}) => {
-    const current = color ? formatInputHex(color, allowAlpha) : "";
-    const [text, setText] = useState(current);
-    const [synced, setSynced] = useState(current);
-
-    // 外部颜色变化时（如点选色板、拖动透明度）同步输入框内容
-    if (synced !== current) {
-        setSynced(current);
-        setText(current);
-    }
-
-    const commit = (raw: string) => {
-        const cleaned = normalizeHex(raw, allowAlpha);
-        // 支持透明度时，6 位输入沿用当前透明度（未设置时按不透明处理）
-        const hex = allowAlpha && cleaned.length === 6 ? `${cleaned}${toHex((color?.a ?? 1) * 255)}` : cleaned;
-        if (hex.length !== (allowAlpha ? 8 : 6)) {
-            setText(current);
-            return;
-        }
-        setText(hex);
-        onChange(`#${hex}`);
-    };
-
-    return (
-        <label className={`${CSS_NS}-color-hex`}>
-            <span className={`${CSS_NS}-color-hex-prefix`}>#</span>
-            <input
-                className={`${CSS_NS}-color-hex-input`}
-                value={text}
-                placeholder="HEX"
-                maxLength={allowAlpha ? 9 : 7}
-                disabled={disabled}
-                aria-label="颜色 HEX 值"
-                onChange={(event) => {
-                    const raw = event.target.value;
-                    setText(raw);
-                    const hex = cleanHex(raw, allowAlpha);
-                    if (hex.length === (allowAlpha ? 8 : 6)) {
-                        onChange(`#${hex}`);
-                    }
-                }}
-                onBlur={(event) => commit(event.target.value)}
-            />
-        </label>
-    );
-};
-
-interface ColorPanelProps {
-    color: Rgba | null; // 当前颜色，null 表示未设置
-    hasValue: boolean; // 是否已设置颜色（含无法解析的值）
-    fallback: Rgba; // 未设置时的初始色
-    palettes: ColorPalette[]; // 调色板
-    allowEmpty: boolean; // 是否允许清空
-    allowAlpha: boolean; // 是否显示透明度
-    disabled?: boolean; // 是否禁用
+export interface ColorPanelProps {
+    value: string; // 当前颜色，空字符串表示未设置
     onChange: (value: string) => void; // 颜色变化（清空时为 ""）
+    fallback?: string; // 未设置时的初始色，默认 #ffffff
+    allowEmpty?: boolean; // 是否允许清空，默认 true
+    allowAlpha?: boolean; // 是否显示透明度，默认 false
+    palettes?: ColorPalette[]; // 调色板，默认使用内置调色板
+    disabled?: boolean; // 是否禁用
+    className?: string; // 附加类名
 }
 
-/** 颜色面板：取色器 + HEX + 透明度 + 调色板 */
-const ColorPanel = ({ color, hasValue, fallback, palettes, allowEmpty, allowAlpha, disabled, onChange }: ColorPanelProps) => {
+/**
+ * 颜色面板：取色器 + HEX + 透明度 + 调色板，可直接嵌入自定义弹层
+ */
+export const ColorPanel = ({
+    value,
+    onChange,
+    fallback = "#ffffff",
+    allowEmpty = true,
+    allowAlpha = false,
+    palettes = COLOR_PALETTES,
+    disabled = false,
+    className,
+}: ColorPanelProps) => {
+    const color = parseColor(value);
     const [paletteKey, setPaletteKey] = useState(palettes[0]?.key ?? "");
     const palette = palettes.find((item) => item.key === paletteKey) ?? palettes[0];
-    const base = color ?? fallback;
+    const base = color ?? parseColor(fallback) ?? { r: 255, g: 255, b: 255, a: 1 };
     const alpha = color?.a ?? 1;
     const currentHex = color ? formatHex(color, false) : "";
 
@@ -205,7 +136,7 @@ const ColorPanel = ({ color, hasValue, fallback, palettes, allowEmpty, allowAlph
     };
 
     return (
-        <div className={`${CSS_NS}-color-panel`}>
+        <div className={`${CSS_NS}-color-panel${className ? " " + className : ""}`}>
             <div className={`${CSS_NS}-color-panel-title`}>自定义</div>
             <div className={`${CSS_NS}-color-custom`}>
                 <label className={`${CSS_NS}-color-native`} title="点击选择颜色">
@@ -221,14 +152,14 @@ const ColorPanel = ({ color, hasValue, fallback, palettes, allowEmpty, allowAlph
                         onChange={(event) => pickRgb(event.target.value)}
                     />
                 </label>
-                <HexInput color={color} allowAlpha={allowAlpha} disabled={disabled} onChange={pickRgb} />
+                <HexInput value={color ? formatHex(color, allowAlpha) : ""} allowAlpha={allowAlpha} disabled={disabled} onChange={pickRgb} />
                 {allowEmpty && (
                     <button
                         className={`${CSS_NS}-color-clear`}
                         type="button"
                         title="清空"
                         aria-label="清空"
-                        disabled={disabled || !hasValue}
+                        disabled={disabled || !value}
                         onClick={() => onChange("")}
                     >
                         <svg
@@ -352,14 +283,13 @@ export const ColorPicker = ({
             </Popover.Trigger>
             <Popover.Content className={`${CSS_NS}-color-popover`}>
                 <ColorPanel
-                    color={color}
-                    hasValue={Boolean(value)}
-                    fallback={fallbackColor}
+                    value={value}
+                    onChange={onChange}
+                    fallback={fallback}
                     palettes={palettes}
                     allowEmpty={allowEmpty}
                     allowAlpha={allowAlpha}
                     disabled={disabled}
-                    onChange={onChange}
                 />
             </Popover.Content>
         </Popover>

@@ -116,6 +116,13 @@
         display: flex;
         align-items: center;
         gap: 0.4em;
+
+        // HEX 输入框占满剩余宽度
+        .#{$ns}-hex-input-wrap {
+            flex: 1;
+            width: auto;
+            height: 1.8em;
+        }
     }
 
     .#{$ns}-color-native {
@@ -163,44 +170,6 @@
 
             &:disabled {
                 cursor: not-allowed;
-            }
-        }
-    }
-
-    .#{$ns}-color-hex {
-        display: flex;
-        align-items: center;
-        flex: 1;
-        min-width: 0;
-        height: 1.8em;
-        padding: 0 0.35em;
-        box-sizing: border-box;
-        border: 1px solid var(--#{$ns}-color-element-border);
-        border-radius: var(--#{$ns}-element-radius);
-        background-color: var(--#{$ns}-color-background);
-
-        &:focus-within {
-            border-color: var(--#{$ns}-color-element-border-active);
-        }
-
-        .#{$ns}-color-hex-prefix {
-            flex: none;
-            opacity: 0.5;
-        }
-
-        .#{$ns}-color-hex-input {
-            width: 100%;
-            min-width: 0;
-            height: 100%;
-            padding: 0;
-            border: none;
-            outline: none;
-            background: transparent;
-            color: inherit;
-            font: inherit;
-
-            &:disabled {
-                @include com.disabled;
             }
         }
     }

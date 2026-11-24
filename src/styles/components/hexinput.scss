@@ -1,0 +1,46 @@
+@charset "UTF-8";
+@use "./../common.module.scss" as *;
+@use "./../mixins/misc.scss" as com;
+
+.#{$ns}-hex-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    width: 7em;
+    height: var(--#{$ns}-element-height);
+    padding: 0 0.35em;
+    box-sizing: border-box;
+    border: 1px solid var(--#{$ns}-color-element-border);
+    border-radius: var(--#{$ns}-element-radius);
+    background-color: var(--#{$ns}-color-background);
+    color: inherit;
+    vertical-align: middle;
+
+    &:focus-within {
+        border-color: var(--#{$ns}-color-element-border-active);
+    }
+
+    .#{$ns}-hex-input-prefix {
+        flex: none;
+        opacity: 0.5;
+    }
+
+    .#{$ns}-hex-input {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        padding: 0 0 0 0.15em;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+
+        &::placeholder {
+            opacity: 0.5;
+        }
+    }
+
+    &:has(> input:disabled) {
+        @include com.disabled;
+    }
+}

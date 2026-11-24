@@ -15,14 +15,6 @@
 		border-radius: 0;
 	}
 
-	.si-minus:before {
-		content: "\e686";
-	}
-
-	.si-plus:before {
-		content: "\e631";
-	}
-
 	.si-minus,
 	.si-plus {
 		@include icon.icon;
@@ -37,5 +29,14 @@
 		&:before {
 			font-size: 1em;
 		}
+	}
+
+	// 必须放在 @include icon 之后，否则会被 mixin 中的 content: var(--icon) 覆盖
+	.si-minus:before {
+		content: "\e686";
+	}
+
+	.si-plus:before {
+		content: "\e631";
 	}
 }

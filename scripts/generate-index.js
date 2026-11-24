@@ -149,7 +149,8 @@ function main() {
         const indexContent = generateIndexContent();
         const indexPath = path.join(srcDir, "index.ts");
 
-        fs.writeFileSync(indexPath, indexContent, "utf-8");
+        // 统一使用 CRLF，避免与仓库既有换行符不一致
+        fs.writeFileSync(indexPath, indexContent.replace(/\r?\n/g, "\r\n"), "utf-8");
 
         console.log("✅ index.ts has been generated successfully!");
         console.log(`📝 File: ${indexPath}`);

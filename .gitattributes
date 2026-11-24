@@ -1,0 +1,2 @@
+# 统一换行符：仓库内文本文件按 LF 存储，检出时按各平台 core.autocrlf 转换（Windows 为 CRLF）
+* text=auto

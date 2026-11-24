@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { reactNodeToString } from "../utils";
 import "./../styles/common.module.scss";
 import "./../styles/components/menu.scss";
+import "./../styles/components/select.scss";
 import { namespace } from "./../styles/namespace";
 import { AnyButton } from "./Button";
 import { Popover } from "./Popover";
@@ -445,6 +446,7 @@ export const Select = ({
     triggerClassName,
     disabled = false,
     value,
+    selectedIndex = 0,
     placeholder = "请选择",
     onChange,
 }: {
@@ -453,16 +455,25 @@ export const Select = ({
     value?: any;
     triggerClassName?: string;
     disabled?: boolean;
+    selectedIndex?: number; // 未传入 value 时默认选中项的索引
     placeholder?: string;
     onChange?: (value: any) => void;
 }) => {
-    const [val, setVal] = useState<any>(value);
+    const selectable = items.filter((item): item is MenuItemData => !isMenuDivider(item) && !isMenuCaption(item));
+    const [val, setVal] = useState<any>(value !== undefined ? value : selectable[selectedIndex]?.value);
 
-    const currentItem = items.find((item): item is MenuItemData => !isMenuDivider(item) && !isMenuCaption(item) && item.value === val);
+    // 外部 value 变化时同步内部选中值
+    useEffect(() => {
+        if (value !== undefined) {
+            setVal(value);
+        }
+    }, [value]);
+
+    const currentItem = selectable.find((item) => item.value === val);
 
     const trigger = (
-        <AnyButton disabled={disabled} className={triggerClassName}>
-            {val !== undefined && val !== null ? currentItem?.label : placeholder}
+        <AnyButton disabled={disabled} className={`${namespace}-select-trigger${triggerClassName ? " " + triggerClassName : ""}`}>
+            <span className={`${namespace}-select-label`}>{val !== undefined && val !== null ? currentItem?.label : placeholder}</span>
             {name && <input type="hidden" name={name} value={String(val) ?? ""} />}
         </AnyButton>
     );
