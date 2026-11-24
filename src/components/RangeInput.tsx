@@ -37,8 +37,12 @@ export const RangeInput = ({
     min = Number(min);
     max = Number(max);
     const [val, setVal] = useState<number>(value);
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState("");
     const stepV = Number(step);
     const rangeRef = useRef<HTMLInputElement>(null);
+    const editorRef = useRef<HTMLInputElement>(null);
+    const cancelledRef = useRef(false);
     precision = precision === null ? detectedPrecision(min, max, step) : precision;
 
     // 外部 value 变化时同步内部值
@@ -55,18 +59,30 @@ export const RangeInput = ({
         }, 100);
     }, [val]);
 
-    const promptVal = useCallback(() => {
-        let vStr = window.prompt(inputPromptTitle, String(val));
-        if (vStr === null) {
+    useEffect(() => {
+        if (editing) {
+            editorRef.current?.focus();
+            editorRef.current?.select();
+        }
+    }, [editing]);
+
+    const startEdit = () => {
+        if (disabled) {
             return;
         }
-        const v = parseFloat(vStr);
-        if (v > max || v < min) {
+        setDraft(String(val));
+        setEditing(true);
+    };
+
+    const commitEdit = () => {
+        setEditing(false);
+        const v = parseFloat(draft);
+        if (!Number.isFinite(v) || v > max || v < min) {
             alert(textTranslate(inputRangeAlertText, { min, max }));
             return;
         }
-        setVal(v);
-    }, [val, min, max]);
+        setVal(round(v, precision));
+    };
 
     const handleScroll = useCallback(
         (e: WheelEvent) => {
@@ -106,9 +122,48 @@ export const RangeInput = ({
                         setVal(parseFloat(e.target.value));
                     }}
                 />
-                <span className="rs-input" role="button" tabIndex={0} onClick={promptVal}>
-                    {val}
-                </span>
+                {editing ? (
+                    <input
+                        ref={editorRef}
+                        className="rs-input-editor"
+                        title={inputPromptTitle}
+                        value={draft}
+                        inputMode="decimal"
+                        onChange={(e) => setDraft(e.target.value)}
+                        onBlur={() => {
+                            if (cancelledRef.current) {
+                                cancelledRef.current = false;
+                                setEditing(false);
+                                return;
+                            }
+                            commitEdit();
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                                e.currentTarget.blur();
+                            } else if (e.key === "Escape") {
+                                cancelledRef.current = true;
+                                e.currentTarget.blur();
+                            }
+                        }}
+                    />
+                ) : (
+                    <span
+                        className="rs-input"
+                        role="button"
+                        tabIndex={0}
+                        title={inputPromptTitle}
+                        onClick={startEdit}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                startEdit();
+                            }
+                        }}
+                    >
+                        {val}
+                    </span>
+                )}
                 {unit}
             </span>
         </>

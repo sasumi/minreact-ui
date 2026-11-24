@@ -579,7 +579,10 @@ const showDialog = ({
 /**
  * 显示 React 组件作为对话框
  */
-const showDialogComponent = <P extends object>(DialogComponent: ComponentType<P & { open: boolean; setOpen: (open: boolean) => void }>, props: P = {} as P) => {
+const showDialogComponent = <P extends object>(
+    DialogComponent: ComponentType<P & { open: boolean; setOpen: (open: boolean) => void }>,
+    props: Omit<P, "open" | "setOpen"> = {} as Omit<P, "open" | "setOpen">,
+) => {
     const unmountRef: { current: (() => void) | null } = { current: null };
     const DialogWrapper = () => {
         const [open, setOpen] = useState(true);
@@ -593,7 +596,7 @@ const showDialogComponent = <P extends object>(DialogComponent: ComponentType<P 
             }
         }, [open]);
 
-        return <DialogComponent open={open} setOpen={setOpen} {...props} />;
+        return <DialogComponent open={open} setOpen={setOpen} {...(props as P)} />;
     };
 
     unmountRef.current = mountReactNode(<DialogWrapper />);
