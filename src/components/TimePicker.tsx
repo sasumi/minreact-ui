@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { WEEK_DAY_NAMES_SHORT_CN } from "minutool";
 import { Clickable } from "./Button";
 import { Popover } from "./Popover";
 import "./../styles/common.module.scss";
@@ -18,14 +19,11 @@ const FORMAT_DATETIME: TimePickerFormat = "datetime";
 /** 固定渲染 6 行，避免不同月份的面板高度跳动 */
 const WEEKS = 6;
 
-/** 表头文字，下标与 Date.getDay() 一致（0 = 周日） */
-const WEEKDAY_NAMES = ["日", "一", "二", "三", "四", "五", "六"];
-
 /** 归一化「一周第一列」到 0（周日）- 6（周六），非法值回退到周日 */
 const normalizeWeekStart = (value: number) => (Number.isFinite(value) ? ((Math.trunc(value) % 7) + 7) % 7 : 0);
 
-/** 按「一周第一列」生成 7 个表头文字，顺序与网格列一致 */
-const buildWeekdayLabels = (weekStart: number) => Array.from({ length: 7 }, (_, index) => WEEKDAY_NAMES[(weekStart + index) % 7]);
+/** 按「一周第一列」生成 7 个表头文字（下标与 Date.getDay() 一致），顺序与网格列一致 */
+const buildWeekdayLabels = (weekStart: number) => Array.from({ length: 7 }, (_, index) => WEEK_DAY_NAMES_SHORT_CN[(weekStart + index) % 7]);
 
 /**
  * 年月视图固定 4 行 4 列：前 12 个格子是本年的 1-12 月，后 4 个是次年 1-4 月补位
